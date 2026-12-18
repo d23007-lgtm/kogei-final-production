@@ -98,10 +98,10 @@
 #atelier-wipe[data-direction="back"]{--brush-ink:#39352f;}
 #atelier-wipe svg{position:absolute;inset:0 auto 0 -25%;width:150%;height:100%;fill:var(--brush-ink);will-change:transform;}
 #atelier-wipe.active{visibility:visible;pointer-events:auto;touch-action:none;}
-#atelier-wipe.active svg{animation:craft-brush-forward 560ms cubic-bezier(.61,.05,.39,.95) both;}
+#atelier-wipe.active svg{animation:craft-brush-forward 1200ms linear both;}
 #atelier-wipe.active[data-direction="back"] svg{animation-name:craft-brush-back;}
-@keyframes craft-brush-forward{0%{transform:translateX(-110%)}50%{transform:translateX(0)}100%{transform:translateX(110%)}}
-@keyframes craft-brush-back{0%{transform:translateX(110%)}50%{transform:translateX(0)}100%{transform:translateX(-110%)}}
+@keyframes craft-brush-forward{0%{transform:translateX(-110%);animation-timing-function:cubic-bezier(.32,.15,.42,1)}44%,56%{transform:translateX(0);animation-timing-function:cubic-bezier(.45,0,.65,.85)}100%{transform:translateX(110%)}}
+@keyframes craft-brush-back{0%{transform:translateX(110%);animation-timing-function:cubic-bezier(.32,.15,.42,1)}44%,56%{transform:translateX(0);animation-timing-function:cubic-bezier(.45,0,.65,.85)}100%{transform:translateX(-110%)}}
 @media(prefers-reduced-motion:reduce){#atelier-wipe.active{visibility:hidden;pointer-events:none}#atelier-wipe.active svg{animation:none}}
 
 /* Start Scene 05 reveal only once the shared brush has cleared. */
