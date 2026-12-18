@@ -96,8 +96,25 @@ window.CraftAtelier = (()=>{
   for(let j=0;j<coords.length-1;j++)for(let i=0;i<mesh.N;i++){let k=(i+1)%mesh.N,a=coords[j][i],b=coords[j+1][i],c=coords[j+1][k],d=coords[j][k];tri(a,b,c);tri(a,c,d);}
   lc.putImageData(img,0,0);ctx.drawImage(layer,x0,y0,w/ds,h/ds);
  }
- function create(canvas){let ctx=canvas.getContext('2d'),yaw=.30,pitch=.36,zoom=1,model=null,mesh=null,raf=0;const scaleLimit=(v,a,b)=>clamp(v,a,b);
- function render(){raf=0;if(!model||canvas.offsetWidth<1)return;let W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(2,Math.max(1.6,devicePixelRatio||1));if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);let cr=canvas.getBoundingClientRect(),vr=document.querySelector('.atelier-view').getBoundingClientRect(),done=document.querySelector('#making-screen').dataset.done==='true',viewH=done?H*.72:vr.height,viewW=done?W:vr.width,viewTop=done?H*.10:vr.top-cr.top;let base=Math.min(viewW*.39,viewH*.44,viewH*.47/Math.max(.77,mesh.height),viewW*.36/Math.max(.72,mesh.radius)),sc=base*zoom,center=[0,.73,0],vz=unit([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)]),vx=unit(cross([0,1,0],vz)),vy=cross(vz,vx);const cx=done?W/2:vr.left-cr.left+vr.width/2,cy=viewTop+viewH*.66-.73*Math.cos(pitch)*sc;const project=p=>{let d=sub(p,center);return [cx+dot(d,vx)*sc,cy-dot(d,vy)*sc,dot(d,vz)];};const poly=(pts,fill,stroke=fill)=>{ctx.beginPath();pts.forEach((p,i)=>{let [x,y]=project(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.85;ctx.stroke()}};
+ function create(canvas){let ctx=canvas.getContext('2d'),yaw=.30,pitch=.36,zoom=1,model=null,mesh=null,raf=0,display='work',cameraRAF=0,animating=false;const scaleLimit=(v,a,b)=>clamp(v,a,b);
+ function render(){raf=0;if(!model||canvas.offsetWidth<1)return;let W=canvas.clientWidth,H=canvas.clientHeight,dpr=animating?1:Math.min(2,Math.max(1.6,devicePixelRatio||1));if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);let cr=canvas.getBoundingClientRect(),vr=document.querySelector('.atelier-view').getBoundingClientRect(),done=document.querySelector('#making-screen').dataset.done==='true',viewH=done?H*.70:vr.height,viewW=done?W:vr.width,viewTop=done?H*.14:vr.top-cr.top;let base=Math.min(viewW*(done?.32:.39),viewH*.44,viewH*.47/Math.max(.77,mesh.height),viewW*(done?.32:.36)/Math.max(.72,mesh.radius)),sc=base*zoom,center=[0,.73,0],vz=unit([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)]),vx=unit(cross([0,1,0],vz)),vy=cross(vz,vx);const cx=done?W/2:vr.left-cr.left+vr.width/2,cy=viewTop+viewH*.66-.73*Math.cos(pitch)*sc;const project=p=>{let d=sub(p,center);return [cx+dot(d,vx)*sc,cy-dot(d,vy)*sc,dot(d,vz)];};const poly=(pts,fill,stroke=fill)=>{ctx.beginPath();pts.forEach((p,i)=>{let [x,y]=project(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.85;ctx.stroke()}};
+ const gallery=done&&display!=='life',gift=done&&display==='gift';
+ if(done){
+  // A seamless exhibition wall and quiet pool of soft light. No drafting grid.
+  let wall=ctx.createLinearGradient(0,0,W,H);
+  wall.addColorStop(0,gift?'#f8ede7':display==='life'?'#f7efe0':'#f8f7f2');
+  wall.addColorStop(.60,gift?'#e9d8cf':display==='life'?'#e8d7bc':'#e7e5dc');
+  wall.addColorStop(1,gift?'#c8aea2':display==='life'?'#d0b899':'#c8c6bd');
+  ctx.fillStyle=wall;ctx.fillRect(0,0,W,H);
+  let lightPool=ctx.createRadialGradient(W*.49,H*.34,0,W*.49,H*.36,Math.max(W*.58,H*.78));
+  lightPool.addColorStop(0,'#fffefa');lightPool.addColorStop(.44,'#fffefa85');lightPool.addColorStop(1,'#fffefa00');
+  ctx.fillStyle=lightPool;ctx.fillRect(0,0,W,H);
+  // Warm side lighting and very soft wall/floor transition, for pale or dark objects alike.
+  let ground=ctx.createLinearGradient(0,H*.55,0,H);ground.addColorStop(0,'#827d7000');ground.addColorStop(1,gift?'#7e59451a':'#77746b23');ctx.fillStyle=ground;ctx.fillRect(0,H*.55,W,H*.45);
+  if(display==='life'){
+   ctx.save();ctx.globalAlpha=.12;ctx.filter='blur(15px)';ctx.fillStyle='#fffdf7';ctx.fillRect(W*.08,H*.12,W*.13,H*.68);ctx.fillRect(W*.25,H*.12,W*.13,H*.68);ctx.restore();
+  }
+ }else{
  // Warm daylight, a seamless studio backdrop and restrained construction grid.
  let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#f7f3ea');bg.addColorStop(.52,'#e8e1d4');bg.addColorStop(1,'#d1c6b4');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  let glow=ctx.createRadialGradient(W*.24,H*.17,0,W*.24,H*.17,W*.79);glow.addColorStop(0,'#fffdf5d9');glow.addColorStop(.6,'#fff8e73b');glow.addColorStop(1,'#fff8e700');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
@@ -107,24 +124,56 @@ window.CraftAtelier = (()=>{
  for(let i=-14;i<=14;i++){for(const [a,b] of [[[i,-.277,-12],[i,-.277,18]],[[-18,-.277,i],[18,-.277,i]]]){let p=project(a),q=project(b);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);let line=ctx.createLinearGradient(0,floorStart,0,H);line.addColorStop(0,'#ab9a8000');line.addColorStop(.45,'#ab9a801a');line.addColorStop(1,'#ab9a8040');ctx.strokeStyle=line;ctx.stroke();}}ctx.restore();
  // Large diffused window light on the floor, balanced by a gentle right-hand vignette.
  ctx.save();ctx.globalAlpha=.26;ctx.filter='blur(22px)';ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.moveTo(0,H*.34);ctx.lineTo(W*.33,H*.2);ctx.lineTo(W*.82,H*.86);ctx.lineTo(W*.17,H*.96);ctx.closePath();ctx.fill();ctx.restore();
+ }
  function shadow(x,y,z,r,alpha){let p=project([x,y,z]);ctx.save();ctx.translate(p[0],p[1]);ctx.scale(r*sc,r*sc*Math.sin(pitch));let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(68,48,29,${alpha})`);g.addColorStop(1,'rgba(68,48,29,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();}
- shadow(.19,-.274,.09,1.84,.38);shadow(.03,-.275,.02,1.36,.19);
- // Bevelled oak turntable: a narrow upper chamfer, soft reflected light and subtle grain.
- const N=144,r=1.30,top=-.025,bottom=-.19;
+ shadow(.19,done?-.39:-.274,.09,done?1.62:1.84,done?.26:.38);shadow(.03,done?-.39:-.275,.02,1.36,done?.18:.19);
+ // Life scene: a broad wood tabletop and a quiet linen mat. No assumed contents.
+ if(done&&display==='life'){
+  const y=-.025, b=-.19, x=4.5,z=6;
+  const corners=[[-x,y,-1.5],[x,y,-1.5],[x,y,z],[-x,y,z]],low=corners.map(v=>[v[0],b,v[2]]);
+  let faces=[];for(let i=0;i<4;i++){let k=(i+1)%4,edge=sub(corners[k],corners[i]),normal=unit(cross(edge,[0,1,0]));if(dot(normal,vz)<0)faces.push({points:[corners[i],corners[k],low[k],low[i]],depth:dot(corners[i],vz)})}
+  faces.sort((a,b)=>a.depth-b.depth).forEach(f=>poly(f.points,'#b29a79',null));
+  const q=project([0,y,0]);let tone=ctx.createLinearGradient(q[0]-2*sc,q[1]-sc*.3,q[0]+2*sc,q[1]+sc*.55);tone.addColorStop(0,'#ebd7b9');tone.addColorStop(1,'#b99b76');poly(corners,tone,null);
+  ctx.save();ctx.beginPath();corners.forEach((p,i)=>{let t=project(p);i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1])});ctx.closePath();ctx.clip();
+  for(let j=0;j<49;j++){let z0=-1.5+j*(z+1.5)/49;ctx.beginPath();for(let i=0;i<60;i++){let x0=-x+i*2*x/59,t=project([x0,y+.0002,z0+.013*Math.sin(x0*5+j*.61)]);i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1]);}ctx.strokeStyle=j%7?'#9f744315':'#9f74432c';ctx.lineWidth=j%7?.55:1;ctx.stroke()}ctx.restore();
+  const m=Math.min(1.22,Math.max(.75,mesh.radius*1.13)),mat=[[-m,y+.002,-m],[m,y+.002,-m],[m,y+.002,m],[-m,y+.002,m]];
+  poly(mat,'#eae4d6','#d3cab7');
+  ctx.save();ctx.beginPath();mat.forEach((p,i)=>{let t=project(p);i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1])});ctx.closePath();ctx.clip();
+  for(let i=0;i<56;i++){let a=-m+i*m/28;for(let line of [[[a,y+.003,-m],[a,y+.003,m]],[[-m,y+.003,a],[m,y+.003,a]]]){let u=project(line[0]),v=project(line[1]);ctx.beginPath();ctx.moveTo(u[0],u[1]);ctx.lineTo(v[0],v[1]);ctx.strokeStyle='#8d81601b';ctx.lineWidth=.5;ctx.stroke()}}ctx.restore();
+ }else{
+ // Bevelled plinth: studio oak while making, ivory or rose-tinted stone on completion.
+ const N=144,r=done?Math.max(1.02,mesh.radius*1.19):1.30,top=-.025,bottom=done?-.35:-.19;
  const rings=[Array.from({length:N},(_,i)=>{let a=i/N*Math.PI*2;return [Math.cos(a)*(r-.045),top,Math.sin(a)*(r-.045)]}),Array.from({length:N},(_,i)=>{let a=i/N*Math.PI*2;return [Math.cos(a)*r,top-.045,Math.sin(a)*r]}),Array.from({length:N},(_,i)=>{let a=i/N*Math.PI*2;return [Math.cos(a)*r,bottom+.025,Math.sin(a)*r]}),Array.from({length:N},(_,i)=>{let a=i/N*Math.PI*2;return [Math.cos(a)*(r-.025),bottom,Math.sin(a)*(r-.025)]})];
- let sides=[];for(let j=0;j<3;j++)for(let i=0;i<N;i++){let k=(i+1)%N,a=(i+.5)/N*Math.PI*2,n=[Math.cos(a),j===0?.4:0,Math.sin(a)];if(dot(n,vz)<0)continue;let l=.72+.24*Math.max(0,dot(unit(n),light))+.07*Math.sin(a+1);sides.push({p:[rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i]],d:dot(rings[j][i],vz),c:color(j===0?[217,191,154]:[190,160,121],l)});}sides.sort((a,b)=>a.d-b.d).forEach(s=>poly(s.p,s.c));
- const ring=rings[0],q=project([0,top,0]);let wood=ctx.createLinearGradient(q[0]-r*sc,q[1]-r*sc*.35,q[0]+r*sc,q[1]+r*sc*.45);wood.addColorStop(0,'#f0e0c5');wood.addColorStop(.55,'#e3cbaa');wood.addColorStop(1,'#cfb08a');poly(ring,wood,null);
+ let sides=[];for(let j=0;j<3;j++)for(let i=0;i<N;i++){let k=(i+1)%N,a=(i+.5)/N*Math.PI*2,n=[Math.cos(a),j===0?.4:0,Math.sin(a)];if(dot(n,vz)<0)continue;let l=.72+.24*Math.max(0,dot(unit(n),light))+.07*Math.sin(a+1);sides.push({p:[rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i]],d:dot(rings[j][i],vz),c:color(gallery?(gift?(j===0?[244,225,215]:[213,188,174]):(j===0?[244,242,236]:[225,222,214])):(j===0?[217,191,154]:[190,160,121]),gallery?.91+.11*l:l)});}sides.sort((a,b)=>a.d-b.d).forEach(s=>poly(s.p,s.c));
+ const ring=rings[0],q=project([0,top,0]);let wood=ctx.createLinearGradient(q[0]-r*sc,q[1]-r*sc*.35,q[0]+r*sc,q[1]+r*sc*.45);wood.addColorStop(0,gallery?'#fffcf5':'#f0e0c5');wood.addColorStop(.55,gallery?(gift?'#f3e3d8':'#f2f0e8'):'#e3cbaa');wood.addColorStop(1,gallery?(gift?'#e2c9b9':'#d9d7cc'):'#cfb08a');poly(ring,wood,null);
  ctx.save();ctx.beginPath();ring.forEach((p,i)=>{let a=project(p);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.clip();
- for(let j=0;j<54;j++){let z=-r+j*2*r/54;ctx.beginPath();for(let i=0;i<=100;i++){let x=-r+i*2*r/100,p=project([x,top+.002,z+.017*Math.sin(x*6+j*.3)+.009*Math.sin(x*14+j)]);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.lineWidth=j%9===0?.9:.48;ctx.strokeStyle=j%9===0?'#9f74432b':'#a47c4615';ctx.stroke();}ctx.restore();
- ctx.strokeStyle='#b68e5b55';ctx.lineWidth=1;ctx.beginPath();ring.forEach((p,i)=>{let a=project(p);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.stroke();
- shadow(.10,-.019,.03,mesh.radius*1.22,.40);shadow(.0,-.017,0,Math.max(.23,mesh.radius*.52),.34);
+ if(!gallery)for(let j=0;j<54;j++){let z=-r+j*2*r/54;ctx.beginPath();for(let i=0;i<=100;i++){let x=-r+i*2*r/100,p=project([x,top+.002,z+.017*Math.sin(x*6+j*.3)+.009*Math.sin(x*14+j)]);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.lineWidth=j%9===0?.9:.48;ctx.strokeStyle=j%9===0?'#9f74432b':'#a47c4615';ctx.stroke();}ctx.restore();
+ ctx.strokeStyle=gallery?'#d8d4c780':'#b68e5b55';ctx.lineWidth=1;ctx.beginPath();ring.forEach((p,i)=>{let a=project(p);i?ctx.lineTo(a[0],a[1]):ctx.moveTo(a[0],a[1])});ctx.closePath();ctx.stroke();
+ }
+ shadow(.10,-.019,.03,mesh.radius*1.22,done?.29:.40);shadow(.0,-.017,0,Math.max(.23,mesh.radius*.52),.34);
+ // A gift scene suggests wrapping, without assuming the user made a specific object.
+ if(gift){
+   const r=Math.max(1.02,mesh.radius*1.19),x=r*.63,z=-r*.26,y=-.019,w=r*.17,h=r*.115;
+   poly([[x-w,y,z-h],[x+w,y,z-h],[x+w,y,z+h],[x-w,y,z+h]],'#b65343','#a34639');
+   poly([[x-.025,y+.002,z-h],[x+.025,y+.002,z-h],[x+.025,y+.002,z+h],[x-.025,y+.002,z+h]],'#f8e4cf',null);
+ }
  paintMesh(ctx,mesh,model,project,vz,W,H,dpr);
  }
  function request(){if(!raf)raf=requestAnimationFrame(render)}
  function setModel(m){model={...m};mesh=geometry(model);request()}
- function orbit(dx,dy){yaw+=dx;pitch=scaleLimit(pitch+dy,.18,.70);request()}
- function changeZoom(d){zoom=scaleLimit(zoom+d,.72,1.38);request()}
- function reset(){yaw=.30;pitch=.36;zoom=1;request()}
- let drag=null;canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing');});canvas.addEventListener('pointermove',e=>{if(!drag)return;orbit((e.clientX-drag.x)*.008,(e.clientY-drag.y)*.004);drag={x:e.clientX,y:e.clientY}});const stop=()=>{drag=null;canvas.classList.remove('grabbing')};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY>0?-.06:.06)},{passive:false});canvas.addEventListener('keydown',e=>{let actions={ArrowLeft:()=>orbit(-.16,0),ArrowRight:()=>orbit(.16,0),ArrowUp:()=>orbit(0,.07),ArrowDown:()=>orbit(0,-.07),'+':()=>changeZoom(.1),'=':()=>changeZoom(.1),'-':()=>changeZoom(-.1)};if(actions[e.key]){e.preventDefault();actions[e.key]()}});const ro=new ResizeObserver(request);ro.observe(canvas);ro.observe(document.querySelector('.atelier-view'));return {setModel,orbit,changeZoom,reset,request};}
+ function orbit(dx,dy){stopCamera();yaw+=dx;pitch=scaleLimit(pitch+dy,.18,.70);request()}
+ function changeZoom(d){stopCamera();zoom=scaleLimit(zoom+d,.72,1.38);request()}
+ function stopCamera(){if(cameraRAF)cancelAnimationFrame(cameraRAF);cameraRAF=0;if(animating){animating=false;request()}}
+ function getCamera(){return {yaw,pitch,zoom}}
+ function setCamera(p){stopCamera();yaw=p.yaw;pitch=p.pitch;zoom=p.zoom;request()}
+ function setDisplay(name){display=name;request()}
+ function animateCamera(target,duration=650){
+  stopCamera();const from=getCamera(),start=performance.now();animating=true;let last=-Infinity;
+  function step(now){let t=Math.min(1,(now-start)/duration);if(now-last>=66||t===1){let e=t*t*(3-2*t);yaw=lerp(from.yaw,target.yaw,e);pitch=lerp(from.pitch,target.pitch,e);zoom=lerp(from.zoom,target.zoom,e);last=now;request()}if(t<1)cameraRAF=requestAnimationFrame(step);else{cameraRAF=0;animating=false;request()}}
+  cameraRAF=requestAnimationFrame(step);
+ }
+ function reset(){setCamera({yaw:.30,pitch:.36,zoom:1})}
+ let drag=null;canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('grabbing');});canvas.addEventListener('pointermove',e=>{if(!drag)return;orbit((e.clientX-drag.x)*.008,(e.clientY-drag.y)*.004);drag={x:e.clientX,y:e.clientY}});const stop=()=>{drag=null;canvas.classList.remove('grabbing')};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(e.deltaY>0?-.06:.06)},{passive:false});canvas.addEventListener('keydown',e=>{let actions={ArrowLeft:()=>orbit(-.16,0),ArrowRight:()=>orbit(.16,0),ArrowUp:()=>orbit(0,.07),ArrowDown:()=>orbit(0,-.07),'+':()=>changeZoom(.1),'=':()=>changeZoom(.1),'-':()=>changeZoom(-.1)};if(actions[e.key]){e.preventDefault();actions[e.key]()}});const ro=new ResizeObserver(request);ro.observe(canvas);ro.observe(document.querySelector('.atelier-view'));return {setModel,orbit,changeZoom,reset,request,getCamera,setCamera,setDisplay,animateCamera,stopCamera};}
  return {create,profiles,materials};
 })();
+
