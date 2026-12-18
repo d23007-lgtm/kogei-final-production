@@ -57,3 +57,15 @@
 #fallback{z-index:1}
 #startup-note{font-size:14px;line-height:1.55;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;text-align:left;max-width:34em}
 .home [data-route]:disabled{opacity:.6;cursor:default}
+
+
+/* Original dry-brush silhouette: warm vermilion for progression, sumi for return. */
+#atelier-wipe{--brush-ink:#b83d30;--brush-paper:#f4f0e7;z-index:9999;pointer-events:none;}
+#atelier-wipe[data-direction="back"]{--brush-ink:#39352f;}
+#atelier-wipe svg{position:absolute;inset:0 auto 0 -25%;width:150%;height:100%;fill:var(--brush-ink);will-change:transform;}
+#atelier-wipe.active{visibility:visible;pointer-events:auto;touch-action:none;}
+#atelier-wipe.active svg{animation:craft-brush-forward 560ms cubic-bezier(.61,.05,.39,.95) both;}
+#atelier-wipe.active[data-direction="back"] svg{animation-name:craft-brush-back;}
+@keyframes craft-brush-forward{0%{transform:translateX(-110%)}50%{transform:translateX(0)}100%{transform:translateX(110%)}}
+@keyframes craft-brush-back{0%{transform:translateX(110%)}50%{transform:translateX(0)}100%{transform:translateX(-110%)}}
+@media(prefers-reduced-motion:reduce){#atelier-wipe.active{visibility:hidden;pointer-events:none}#atelier-wipe.active svg{animation:none}}
