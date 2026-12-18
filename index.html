@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f0e7"><title>こだわりのかたち｜工芸とものづくり</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<script src="gallery-software.js" defer></script><script src="gallery.js" defer></script><script src="app.js" defer></script><script src="prompts.js" defer></script><script src="atelier.js" defer></script><script src="making.js" defer></script><script src="startup.js" defer></script>
+</head>
+<body>
+<main class="home" id="home">
+<section class="gallery" aria-label="3D工芸ギャラリー">
+  <div class="gallery-stage" id="gallery-stage"><canvas id="gallery" aria-hidden="true"></canvas><img id="fallback" src="assets/gallery-fallback.png" alt="陶、木、竹などをイメージした立体作品が並ぶギャラリー"></div>
+  <div class="gallery-bottom"><button class="quiet-button" id="motion" disabled type="button" aria-label="ギャラリーの動き" aria-pressed="true">動き：オン</button></div>
+</section>
+<section class="menu" aria-label="メインメニュー">
+ <div class="menu-inner">
+ <div class="identity"><h1>こだわりの<br><span>かたち</span><svg class="title-mark" viewBox="0 0 62 56" aria-hidden="true"><path d="M32 6C25 20 20 29 7 32C21 35 30 43 32 52C35 39 42 32 55 28C40 26 35 17 32 6Z" fill="currentColor"/></svg></h1></div>
+ <p id="startup-note" role="status">操作できない場合は、ファイルのプレビューではなく、公開したWebページをSafariまたはChromeで開いてください。</p>
+ <nav class="primary" aria-label="体験を選ぶ">
+ <button disabled class="organic make" data-route="make"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">つくる </span></button>
+ <button disabled class="organic explore" data-route="explore"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">みる </span></button>
+ </nav>
+ <nav class="secondary" aria-label="その他のメニュー"><button disabled data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M7 3v18M17 3v18"/></svg>ライブラリ</button><button disabled data-route="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 17h.01"/></svg>使い方</button></nav>
+
+ </div>
+</section>
+</main>
+<main id="prompt-screen" class="prompt-screen" hidden aria-labelledby="prompt-title">
+<header class="prompt-header"><button id="prompt-back" class="prompt-square" type="button" aria-label="タイトルに戻る"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16H6M15 6L5 16L15 26"/></svg></button><div><h2 id="prompt-title" tabindex="-1">やりたいことは？</h2></div><button class="prompt-square prompt-rule" id="prompt-rule-button" type="button">ルール</button></header>
+<section class="prompt-center" aria-label="お題のカルーセル"><div id="prompt-track" class="prompt-track"></div><h3 id="prompt-name" aria-live="polite"></h3><div class="prompt-nav"><button id="prompt-prev" type="button" aria-label="前のお題">←</button><span id="prompt-count"></span><button id="prompt-next" type="button" aria-label="次のお題">→</button></div></section>
+<footer class="prompt-actions"><div class="prompt-aux"><button id="prompt-random" type="button">↻ おまかせ</button><button id="prompt-custom" type="button">＋ 自分で決める</button></div><button class="organic make prompt-confirm" id="prompt-confirm" type="button"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">これにする </span></button></footer>
+</main>
+<main id="ready-screen" class="ready-screen" hidden aria-labelledby="ready-heading">
+<button id="ready-back" class="prompt-square ready-back" type="button" aria-label="お題を選び直す"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16H6M15 6L5 16L15 26"/></svg></button>
+<div class="ready-top"><div class="ready-visual"><div class="ready-orb" id="ready-art"></div></div><form id="ready-rules" class="ready-rules"><h2 id="ready-heading" tabindex="-1">ルール設定</h2>
+<fieldset class="mode-field"><legend>つくり方</legend><div class="mode-options">
+<label class="mode-card"><input type="radio" name="mode" value="step" checked><svg viewBox="0 0 136 70" aria-hidden="true"><g fill="currentColor"><path d="M43 10Q68 5 93 10L86 34Q68 45 50 34Z"/><ellipse cx="68" cy="10" rx="25" ry="5" fill="var(--white)" stroke="currentColor" stroke-width="2"/></g><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="11" y="48" width="32" height="18" rx="5"/><rect x="52" y="48" width="32" height="18" rx="5"/><rect x="93" y="48" width="32" height="18" rx="5"/></g><rect x="11" y="48" width="32" height="18" rx="5" fill="currentColor"/><path d="M21 57l4 4 8-9" fill="none" stroke="var(--white)" stroke-width="2.5" stroke-linecap="round"/></svg><strong>選んでつくる</strong><small>工程ごとに選ぶ</small></label>
+<label class="mode-card"><input type="radio" name="mode" value="free"><svg viewBox="0 0 136 70" aria-hidden="true"><path d="M43 9Q68 4 93 9L86 33Q68 43 50 33Z" fill="currentColor"/><ellipse cx="68" cy="9" rx="25" ry="5" fill="var(--white)" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".35"><path d="M17 48H119M17 58H119M17 68H119"/></g><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M17 48H51M17 58H91M17 68H66"/></g><g fill="currentColor"><circle cx="51" cy="48" r="5"/><circle cx="91" cy="58" r="5"/><circle cx="66" cy="68" r="5"/></g></svg><strong>自由につくる</strong><small>バーで調整する</small></label>
+</div></fieldset>
+<fieldset><legend>制作時間</legend><div class="rule-chips time-chips"><label><input name="duration" type="radio" value="0" checked><span>なし</span></label><label><input name="duration" type="radio" value="3"><span>3分</span></label><label><input name="duration" type="radio" value="5"><span>5分</span></label><label><input name="duration" type="radio" value="10"><span>10分</span></label></div></fieldset>
+<fieldset><legend>素材のしばり</legend><div class="rule-chips material-chips"><label><input name="constraint" type="radio" value="any" checked><span>なし</span></label><label><input name="constraint" type="radio" value="wood"><span>木</span></label><label><input name="constraint" type="radio" value="clay"><span>土</span></label><label><input name="constraint" type="radio" value="bamboo"><span>竹</span></label><label><input name="constraint" type="radio" value="glass"><span>ガラス</span></label></div></fieldset></form></div>
+<p id="ready-name"></p><button id="ready-start" class="organic make ready-start" type="button"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">つくりはじめる</span></button></main>
+<main id="making-screen" class="making-screen atelier" hidden aria-labelledby="making-heading">
+<header class="atelier-top"><button id="making-back" class="atelier-icon" type="button" aria-label="ルール設定に戻る"><svg viewBox="0 0 32 32"><path d="M26 16H6M15 6L5 16L15 26"/></svg></button><div id="atelier-tools" class="atelier-tools" role="group" aria-label="制作ツール"></div><div class="atelier-step-title" id="atelier-step-title" hidden><span id="step-context"></span><h2 id="step-question"></h2></div><div class="atelier-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span id="making-time" aria-label="残り時間"></span><button id="making-extend" hidden>続ける</button></div><button id="atelier-settings" class="atelier-icon" aria-label="制作の設定"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2.5" fill="currentColor"/><circle cx="15" cy="12" r="2.5" fill="currentColor"/><circle cx="10" cy="18" r="2.5" fill="currentColor"/></svg></button></header>
+<div class="atelier-body"><div class="atelier-space"><canvas id="making-canvas" tabindex="0" aria-label="3D制作空間。ドラッグまたは矢印キーで回転、プラス・マイナスで拡大縮小"></canvas></div>
+<aside class="atelier-left" id="atelier-left"><div class="atelier-panel goal-panel"><span class="panel-caption">お題</span><div id="atelier-prompt-art" class="atelier-prompt-art"></div><p id="making-prompt"></p></div><button id="atelier-reference" class="atelier-panel reference-card"><svg viewBox="0 0 28 28"><path d="M5 6q6-3 9 1q3-4 9-1v15q-5-3-9 0q-4-3-9 0Z M14 7v14"/></svg><span>工芸の工夫</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></aside>
+<div class="atelier-view"><h2 id="making-heading" tabindex="-1" class="sr-only">制作</h2><div id="atelier-model-label" class="model-label"></div><div class="camera-tools" role="group" aria-label="視点"><button id="zoom-out" aria-label="縮小">−</button><button id="camera-reset" aria-label="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M4 4v6h6"/></svg></button><button id="zoom-in" aria-label="拡大">＋</button></div></div>
+<section id="making-controls" class="making-controls atelier-panel" aria-label="操作"></section>
+</div>
+<footer class="atelier-footer"><button id="step-reference" class="secondary-action" type="button">工芸の工夫</button><button class="secondary-action" id="making-prev" hidden>前へ</button><div id="making-progress" class="atelier-progress"></div><div class="history-tools"><button id="atelier-undo" class="atelier-icon" aria-label="操作を戻す"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6"/></svg></button><button id="atelier-redo" class="atelier-icon" aria-label="操作をやり直す"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6"/></svg></button></div><button class="organic make making-next" id="making-next" type="button"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">完成</span></button></footer>
+<div class="atelier-result" id="atelier-result" hidden><canvas id="celebration" aria-hidden="true"></canvas><div class="result-top"><span>できた！</span></div><div class="result-actions"><button id="result-resume" class="secondary-action">もう少しつくる</button><button id="result-exit" class="organic make"><span class="organic-body"></span><span class="organic-text">お題に戻る</span></button></div></div>
+</main>
+<div id="atelier-wipe" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M-140 -10H-20Q0 20-10 50T-20 110H-140Z"/></svg></div>
+<dialog id="atelier-hints" aria-labelledby="hint-heading"><div class="dialog-inner"><h2 id="hint-heading">工芸の工夫</h2><div id="hint-content"></div><p class="hint-note">操作を試すための仮の着眼点です。取材資料の掲載は今後行います。</p><button class="back" id="hint-close">制作に戻る</button></div></dialog>
+<dialog id="atelier-preferences" aria-labelledby="pref-heading"><div class="dialog-inner"><h2 id="pref-heading">制作の設定</h2><p id="pref-current"></p><label class="motion-setting"><input type="checkbox" id="atelier-motion" checked> 画面の演出を表示</label><button id="pref-back" class="secondary-action">ルール設定へ戻る</button><button class="back" id="pref-close">閉じる</button></div></dialog>
+<dialog id="prompt-rules" aria-labelledby="rules-title"><div class="dialog-inner"><h2 id="rules-title">お題の選び方</h2><p>左右のお題をクリックするか、横にドラッグ・スワイプして、今の気分に合うお題を選んでください。キーボードの左右キーでも選べます。</p><p>お題は完成形を決めるものではありません。形や素材は自由に考えましょう。</p><button id="prompt-rules-close" class="back" type="button">わかった</button></div></dialog>
+<dialog id="custom-dialog" aria-labelledby="custom-title"><form class="dialog-inner" id="custom-form"><h2 id="custom-title">自分でお題を決める</h2><label for="custom-text">どんなものをつくりたい？</label><input id="custom-text" maxlength="60" required placeholder="例：毎日使いたくなるもの"/><div class="custom-actions"><button id="custom-cancel" type="button">もどる</button><button class="back" type="submit">これにする</button></div></form></dialog>
+<dialog id="route-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><button id="close-dialog" class="close" aria-label="閉じる">×</button><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-content"></div><button class="back" id="back-home">タイトルに戻る</button></div></dialog>
+
+</body></html>
