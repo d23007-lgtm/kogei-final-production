@@ -106,3 +106,17 @@
 
 /* Start Scene 05 reveal only once the shared brush has cleared. */
 .atelier-result.wait-for-brush .result-top,.atelier-result.wait-for-brush .result-actions,.atelier.wait-for-brush[data-done=true] .atelier-space{animation-play-state:paused;}
+
+/* SCENE5 movie: restrained cinema UI, optional and immediately skippable. */
+.atelier[data-done=true].movie-playing #making-canvas{pointer-events:none}
+.atelier-result.is-movie .result-movie-caption{top:clamp(18px,4.5svh,52px);padding:0 14px}
+.atelier-result.is-movie .result-movie-caption p{font-size:clamp(17px,2.6vw,29px);font-weight:700;letter-spacing:.10em;text-shadow:0 1px 12px #fff9}
+.atelier-result.is-movie[data-movie-scene=gallery] .result-movie-caption{color:#fff7e8}
+.atelier-result.is-movie[data-movie-scene=gallery] .result-movie-caption p{text-shadow:0 2px 12px #322c22}
+#movie-progress{position:absolute;bottom:max(6.2svh,calc(env(safe-area-inset-bottom) + 12px));left:clamp(18px,4vw,48px);width:min(26vw,220px);height:3px;appearance:none;-webkit-appearance:none;border:0;border-radius:8px;overflow:hidden;background:#83766045;color:#a65742;pointer-events:none}
+#movie-progress::-webkit-progress-bar{background:transparent}
+#movie-progress::-webkit-progress-value{background:currentColor;border-radius:8px}
+#movie-progress::-moz-progress-bar{background:currentColor;border-radius:8px}
+.atelier-result[data-movie-scene=gallery] #movie-progress{background:#ffffff3d;color:#f2dfba}
+.atelier-result.is-movie #movie-skip{border:1px solid #d9cdb9;border-radius:999px;min-height:42px;padding:8px 18px}
+.atelier-result[data-movie-scene=gallery] #movie-skip{background:#332f29b8;color:#fff8ed;border-color:#ffffff60}

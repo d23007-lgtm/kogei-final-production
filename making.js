@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),form=$('#ready-rules'),screen=$('#making-screen'),controls=$('#making-controls'),canvas=$('#making-canvas'),renderer=CraftAtelier.create(canvas),api=window.CraftMaking={active:false};
 const materials=[['wood','木','#bf9667'],['clay','土','#83a094'],['bamboo','竹','#b5a36b'],['glass','ガラス','#9cbec0']],shapes=[['bowl','茶碗'],['cup','筒形'],['plate','浅皿'],['vase','花器'],['basket','籠形'],['pot','壺形']],colors=[['#83a094','青磁色'],['#c18c6f','赤土色'],['#e1d4b9','生成り'],['#4d4944','墨色'],['#bf9667','木の色'],['#b83d30','朱赤'],['#9cbec0','淡い青'],['#d3b46c','山吹']],finishes=[['smooth','なめらか'],['rough','ざらざら'],['gloss','つや'],['fluted','しのぎ風']],patterns=[['none','なし'],['band','帯'],['dots','点'],['wave','波']];
 const icons={shape:'<path d="M3 7h18c-1 8-4 12-9 12S4 15 3 7Z"/><ellipse cx="12" cy="7" rx="9" ry="3"/>',material:'<path d="m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4M12 11v10"/>',form:'<path d="M5 5v14M12 5v14M19 5v14"/><path d="M2 9h6m1 5h6m1-6h6"/>',color:'<path d="M12 3C8 9 5 11 5 15a7 7 0 0 0 14 0c0-4-3-6-7-12Z"/>',finish:'<path d="M5 20 19 6M4 14l6 6M13 4l7 7M15 2l7 7"/>',pattern:'<path d="M3 5q4-4 9 0t9 0M3 12q4-4 9 0t9 0M3 19q4-4 9 0t9 0"/>'};
-const tools=[['shape','形'],['material','素材'],['form','調整'],['color','色'],['finish','加工'],['pattern','模様']];let rule,model,stage=0,tool='form',deadline=0,ticker=0,history=[],pos=0,done=false,motion=CraftMotion.enabled,confettiRAF=0,celebrateTimer=0,revealTimer=0,movieTimer=0,workCamera=null,movieActive=false,sound=false,audioContext=null;
+const tools=[['shape','形'],['material','素材'],['form','調整'],['color','色'],['finish','加工'],['pattern','模様']];let rule,model,stage=0,tool='form',deadline=0,ticker=0,history=[],pos=0,done=false,motion=CraftMotion.enabled,confettiRAF=0,celebrateTimer=0,revealTimer=0,movieTimer=0,movieRAF=0,workCamera=null,movieActive=false,sound=false,audioContext=null;
 const stepKeys=['material','shape','form','color','finish','pattern'],questions=['どんな素材を選ぶ？','どんな形にする？','どんな厚み・大きさにする？','どんな色にする？','どんな質感にする？','模様をつける？'];
 function icon(name){return `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]||''}</svg>`}
 function record(){const copy=JSON.stringify(model);if(history[pos]!==copy){history=history.slice(0,pos+1);history.push(copy);pos=history.length-1;}historyButtons()}
@@ -30,8 +30,8 @@ function stopReveal(){
  clearTimeout(revealTimer);clearConfetti();result.classList.remove('is-revealing','wait-for-brush');screen.classList.remove('is-revealing','wait-for-brush');
 }
 function clearResult(){
- stopReveal();clearTimeout(movieTimer);movieActive=false;renderer.stopCamera();
- result.classList.remove('is-movie');$('#result-movie-caption').hidden=true;$('#movie-skip').hidden=true;
+ stopReveal();clearTimeout(movieTimer);cancelAnimationFrame(movieRAF);movieRAF=0;movieActive=false;renderer.stopCamera();renderer.setDisplay('gallery');
+ result.classList.remove('is-movie');delete result.dataset.movieScene;screen.classList.remove('movie-playing');$('#result-movie-caption').hidden=true;$('#movie-skip').hidden=true;$('#movie-progress').hidden=true;
  if(audioContext){audioContext.close().catch(()=>{});audioContext=null}
 }
 function celebrate(){
@@ -93,26 +93,39 @@ function finish(){
   }else{stopReveal();renderer.setCamera(galleryCamera)}
  }});
 }
-// Optional, non-blocking movie prototype. Prompt context changes the lighting and plinth,
-// but never substitutes a predefined model or evaluates the user's choices.
+// Optional context movie, with the user's actual model and scene-specific shots.
 function movieSpec(){
  const key=window.CraftNavigation.getPrompt()?.id;
- if(key==='gift')return {scene:'gift',label:'大切な人へ',pitch:.29,zoom:1.06};
- if(['warm','usable','lasting','rice'].includes(key))return {scene:'life',label:'暮らしの中へ',pitch:.32,zoom:1.02};
- if(['material','nature'].includes(key))return {scene:'gallery',label:'素材の表情を見つめる',pitch:.37,zoom:1.10};
- return {scene:'gallery',label:'自分だけの作品',pitch:.30,zoom:1.04};
+ if(key==='gift')return {scene:'gift',label:'大切な人へ'};
+ if(['warm','usable','lasting','rice'].includes(key))return {scene:'life',label:'暮らしの中へ'};
+ if(['material','nature'].includes(key))return {scene:'gallery',label:'素材の表情を見つめる'};
+ return {scene:'gallery',label:'自分だけの作品'};
 }
 function startMovie(){
- if(!done||movieActive||CraftMotion.busy)return;stopReveal();movieActive=true;let spec=movieSpec();
- result.classList.add('is-movie');$('#movie-heading').textContent=spec.label;$('#result-movie-caption').hidden=false;$('#movie-skip').hidden=false;
- renderer.setDisplay(spec.scene);renderer.setCamera({yaw:-.38,pitch:.38,zoom:.91});
- if(canAnimate())renderer.animateCamera({yaw:.55,pitch:spec.pitch,zoom:spec.zoom},5200);
- else renderer.setCamera({yaw:.32,pitch:spec.pitch,zoom:1});
- $('#movie-skip').focus({preventScroll:true});movieTimer=setTimeout(endMovie,5600);
+ if(!done||movieActive||CraftMotion.busy||!window.CraftMovieStage)return;
+ stopReveal();movieActive=true;let spec=movieSpec();
+ result.dataset.movieScene=spec.scene;result.classList.add('is-movie');screen.classList.add('movie-playing');
+ $('#movie-heading').textContent=spec.label;$('#result-movie-caption').hidden=false;$('#movie-skip').hidden=false;
+ const progress=$('#movie-progress');progress.hidden=false;progress.value=0;
+ renderer.stopCamera();
+ const animated=canAnimate(),duration=animated?CraftMovieStage.duration:2200,start=performance.now();
+ let last=-Infinity;
+ renderer.setMovieFrame(spec.scene,animated?0:1);
+ $('#movie-skip').focus({preventScroll:true});
+ function step(now){
+  if(!movieActive||screen.hidden)return;
+  const t=Math.min(1,(now-start)/duration);
+  progress.value=t*100;
+  if(animated&&(now-last>=60||t===1)){renderer.setMovieFrame(spec.scene,t);last=now}
+  if(t<1)movieRAF=requestAnimationFrame(step);else{movieRAF=0;endMovie()}
+ }
+ movieRAF=requestAnimationFrame(step);
 }
 function endMovie(){
- if(!movieActive)return;clearTimeout(movieTimer);movieActive=false;renderer.stopCamera();renderer.setDisplay('gallery');renderer.setCamera(galleryCamera);
- result.classList.remove('is-movie');$('#result-movie-caption').hidden=true;$('#movie-skip').hidden=true;
+ if(!movieActive)return;clearTimeout(movieTimer);cancelAnimationFrame(movieRAF);movieRAF=0;movieActive=false;
+ renderer.stopCamera();renderer.setDisplay('gallery');renderer.setCamera(galleryCamera);
+ result.classList.remove('is-movie');delete result.dataset.movieScene;screen.classList.remove('movie-playing');
+ $('#result-movie-caption').hidden=true;$('#movie-skip').hidden=true;$('#movie-progress').hidden=true;
  $('#result-movie').focus({preventScroll:true});
 }
 $('#ready-start').onclick=begin;$('#making-back').onclick=()=>window.CraftNavigation.go('ready');$('#making-prev').onclick=()=>{if(CraftMotion.busy)return;stage=Math.max(0,stage-1);render();CraftMotion.reveal(controls,true)};$('#making-next').onclick=()=>{if(CraftMotion.busy)return;if(rule.mode==='step'&&stage<stepKeys.length-1){stage++;render();CraftMotion.reveal(controls)}else finish()};$('#atelier-undo').onclick=()=>restore(-1);$('#atelier-redo').onclick=()=>restore(1);$('#making-extend').onclick=()=>{deadline=0;updateTime()};$('#zoom-in').onclick=()=>renderer.changeZoom(.10);$('#zoom-out').onclick=()=>renderer.changeZoom(-.10);$('#camera-reset').onclick=()=>renderer.reset();$('#atelier-reference').onclick=showHints;$('#step-reference').onclick=showHints;$('#hint-close').onclick=()=>$('#atelier-hints').close();$('#atelier-settings').onclick=()=>{$('#pref-current').textContent=`${rule.mode==='step'?'選んでつくる':'自由につくる'} ／ ${rule.minutes?rule.minutes+'分':'時間制限なし'}`;$('#atelier-motion').checked=CraftMotion.enabled;$('#atelier-sound').checked=sound;$('#atelier-preferences').showModal()};$('#atelier-motion').onchange=e=>{motion=e.target.checked;CraftMotion.setEnabled(motion)};$('#atelier-sound').onchange=e=>{sound=e.target.checked};$('#pref-close').onclick=()=>$('#atelier-preferences').close();$('#pref-back').onclick=()=>{$('#atelier-preferences').close();window.CraftNavigation.go('ready')};$('#result-resume').onclick=()=>CraftMotion.run(()=>{clearResult();done=false;renderer.setDisplay('work');if(workCamera)renderer.setCamera(workCamera);render();updateTime();if(deadline)ticker=setInterval(updateTime,250);$('#making-next').focus({preventScroll:true})},{back:true});
@@ -120,4 +133,5 @@ $('#result-exit').onclick=()=>{if(CraftMotion.busy)return;clearResult();done=fal
 $('#result-movie').onclick=startMovie;$('#movie-skip').onclick=endMovie;screen.addEventListener('keydown',e=>{if(e.key==='Escape'&&movieActive){e.preventDefault();endMovie()}});
 window.addEventListener('craft:view',e=>{clearInterval(ticker);if(e.detail==='making'&&api.active){render();updateTime();if(deadline&&!done)ticker=setInterval(updateTime,250);if(done){stopReveal();renderer.setDisplay('gallery');renderer.setCamera(galleryCamera)}}else clearResult()});
 })();
+
 
