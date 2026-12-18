@@ -39,22 +39,33 @@ function celebrate(){
  const c=$('#celebration'),ctx=c.getContext('2d'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
  if(!r.width||!r.height)return;
  c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);
- const W=r.width,H=r.height;const start=performance.now(),palette=['#b83d30','#c3a477','#849e8e','#e9d9bd','#fff6df'];
- // Side-only lanes: preserve the central 64% of the composition throughout the burst.
- const lane=Math.min(W*.17,210),parts=Array.from({length:72},(_,i)=>{
-  let left=i%2===0,dir=left?1:-1,seed=Math.random(),size=4+Math.random()*7;
-  return {left,dir,x:W*(left?.035:.965),y:H*(.78+Math.random()*.06),travel:lane*(.28+Math.random()*.68),lift:H*(.40+Math.random()*.38),duration:1.85+Math.random()*.85,delay:Math.random()*.16,rot:Math.random()*Math.PI,spin:(Math.random()-.5)*6,color:palette[i%palette.length],size,flutter:seed*9+3};
+ const W=r.width,H=r.height,start=performance.now(),palette=['#bc5142','#d2ad70','#87a395','#e8ba83','#f4e3c6','#afc5c0'];
+ // The piece appears first, then two simultaneous side bursts travel through the whole
+ // frame, including in front of the work. Small, airy paper pieces preserve its outline.
+ const count=W<600?72:108,paperScale=Math.max(.75,Math.min(1.15,W/900));
+ const parts=Array.from({length:count},(_,i)=>{
+  const left=i%2===0,dir=left?1:-1,far=i%5<3;
+  return {dir,x:W*(left?.015+Math.random()*.055:.985-Math.random()*.055),
+   y:H*(.76+Math.random()*.17),travel:W*(far?.52+Math.random()*.44:.23+Math.random()*.32),
+   lift:H*(.33+Math.random()*.60),fall:H*(.27+Math.random()*.20),
+   duration:2.25+Math.random()*1.05,delay:Math.random()*.39,rot:Math.random()*Math.PI*2,
+   spin:(Math.random()-.5)*7,color:palette[i%palette.length],
+   size:(4.2+Math.random()*6.6)*paperScale,aspect:.42+Math.random()*.52,
+   flutter:3+Math.random()*11,phase:Math.random()*Math.PI*2};
  });
  function draw(t){
   const elapsed=(t-start)/1000;ctx.clearRect(0,0,W,H);
-  if(!done||movieActive||screen.hidden||elapsed>3){confettiRAF=0;return}
-  for(const p of parts){let u=(elapsed-p.delay)/p.duration;if(u<0||u>1)continue;
-   let x=p.x+p.dir*p.travel*Math.sin(Math.PI*.75*u)+Math.sin(u*9+p.rot)*p.flutter;
-   x=p.left?Math.max(0,Math.min(W*.185,x)):Math.min(W,Math.max(W*.815,x));
-   let y=p.y-p.lift*4*u*(1-u)+H*.16*u;
-   ctx.save();ctx.globalAlpha=Math.min(1,u*12,(1-u)*5);ctx.translate(x,y);ctx.rotate(p.rot+p.spin*u*3);
-   ctx.scale(.3+.7*Math.abs(Math.cos(u*13+p.rot)),1);ctx.fillStyle=p.color;
-   ctx.beginPath();ctx.moveTo(-p.size/2,-p.size*.35);ctx.lineTo(p.size*.49,-p.size*.28);ctx.lineTo(p.size*.43,p.size*.38);ctx.lineTo(-p.size*.47,p.size*.31);ctx.closePath();ctx.fill();ctx.restore();
+  if(!done||movieActive||screen.hidden||!canAnimate()||elapsed>3.8){confettiRAF=0;return}
+  for(const p of parts){
+   const u=(elapsed-p.delay)/p.duration;if(u<0||u>1)continue;
+   // Decelerate horizontally; the scattered endpoints and flutter avoid a rigid crossing.
+   const x=p.x+p.dir*p.travel*(1-Math.pow(1-u,1.65))+Math.sin(u*10+p.phase)*p.flutter*Math.sin(Math.PI*u);
+   const y=p.y-p.lift*4*u*(1-u)+p.fall*u;
+   if(x<-20||x>W+20||y<-20||y>H+20)continue;
+   ctx.save();ctx.globalAlpha=.86*Math.min(1,u*16,(1-u)*6);ctx.translate(x,y);ctx.rotate(p.rot+p.spin*u);
+   ctx.scale(.22+.78*Math.abs(Math.cos(u*12+p.phase)),1);ctx.fillStyle=p.color;
+   const n=p.size,m=n*p.aspect;
+   ctx.beginPath();ctx.moveTo(-n/2,-m/2);ctx.lineTo(n*.49,-m*.43);ctx.lineTo(n*.42,m*.51);ctx.lineTo(-n*.46,m*.38);ctx.closePath();ctx.fill();ctx.restore();
   }
   confettiRAF=requestAnimationFrame(draw);
  }
@@ -89,7 +100,7 @@ function finish(){
   screen.classList.remove('wait-for-brush');result.classList.remove('wait-for-brush');
   if(canAnimate()){
    renderer.animateCamera(galleryCamera,740);
-   stampSound();celebrateTimer=setTimeout(celebrate,760);revealTimer=setTimeout(()=>{screen.classList.remove('is-revealing');result.classList.remove('is-revealing')},1550);
+   stampSound();celebrateTimer=setTimeout(celebrate,1080);revealTimer=setTimeout(()=>{screen.classList.remove('is-revealing');result.classList.remove('is-revealing')},1550);
   }else{stopReveal();renderer.setCamera(galleryCamera)}
  }});
 }
