@@ -177,3 +177,9 @@
   inset:-120px -10px -84px;height:auto;min-height:0;
  }
 }
+
+
+/* A completed work or movie has no scrollable hidden production controls. */
+.atelier[data-done=true]{overflow:clip}
+.atelier[data-done=true] .atelier-body{overflow:clip}
+.atelier[data-done=true] .atelier-top,.atelier[data-done=true] .atelier-left,.atelier[data-done=true] .making-controls,.atelier[data-done=true] .atelier-footer,.atelier[data-done=true] .atelier-view{display:none!important}

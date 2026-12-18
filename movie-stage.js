@@ -8,7 +8,22 @@ window.CraftMovieStage=(()=>{
    life:[[0,-.13,.36,1.16],[.34,.13,.42,.94],[.71,.21,.41,.94],[1,.31,.37,.90]],
    gift:[[0,-.19,.38,1.18],[.34,.06,.34,.95],[.70,.26,.31,1.04],[1,.41,.30,1.09]]
  };
- function camera(scene,t){let k=shots[scene]||shots.gallery;t=clamp(t);let i=0;while(i<k.length-2&&t>k[i+1][0])i++;let a=k[i],b=k[i+1],e=ease((t-a[0])/(b[0]-a[0]));return {yaw:mix(a[1],b[1],e),pitch:mix(a[2],b[2],e),zoom:mix(a[3],b[3],e)}}
+ // A: four separately framed shots. No cuts are applied to the other two demos.
+ const galleryCuts=[0,.215,.44,.735,1];
+ const galleryCameras=[
+  [[-.38,.43,1.38,.66],[-.17,.35,1.28,.64]],
+  [[-.10,.28,1.03,.59],[.04,.25,.75,.57]],
+  [[-.06,.24,.66,.56],[.18,.25,.69,.57]],
+  [[.35,.28,1.07,.60],[.52,.32,1.10,.60]]
+ ];
+ function galleryShot(t){t=clamp(t);let n=0;while(n<3&&t>=galleryCuts[n+1])n++;return {n,p:clamp((t-galleryCuts[n])/(galleryCuts[n+1]-galleryCuts[n]))}}
+ function camera(scene,t){
+  if(scene==='gallery'){
+   let {n,p}=galleryShot(t),[a,b]=galleryCameras[n],e=ease(p);
+   return {yaw:mix(a[0],b[0],e),pitch:mix(a[1],b[1],e),zoom:mix(a[2],b[2],e),targetY:mix(a[3],b[3],e)}
+  }
+  let k=shots[scene]||shots.gallery;t=clamp(t);let i=0;while(i<k.length-2&&t>k[i+1][0])i++;let a=k[i],b=k[i+1],e=ease((t-a[0])/(b[0]-a[0]));return {yaw:mix(a[1],b[1],e),pitch:mix(a[2],b[2],e),zoom:mix(a[3],b[3],e),targetY:.5816}
+ }
  const reveal=(t,at,span=.24)=>ease((t-at)/span);
  function rect(ctx,x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
  function ellipse(ctx,x,y,rx,ry,fill,stroke=null,line=1){ctx.beginPath();ctx.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
@@ -44,26 +59,56 @@ window.CraftMovieStage=(()=>{
   ctx.restore();
  }
  function gallery(o){
-  let {ctx,W,H,t,project,mesh,pitch,sc,vz,poly}=o,base=project([0,0,0]),r=Math.max(1.01,mesh.radius*1.2),u=Math.min(W,H),wide=reveal(t,.11,.27);
-  rect(ctx,0,0,W,H,gradient(ctx,0,0,W,H,[[0,'#343128'],[.55,'#4a4539'],[1,'#272722']]));
-  rect(ctx,0,H*.70,W,H*.30,gradient(ctx,0,H*.70,0,H,[[0,'#4d493e'],[1,'#282722']]));
-  // A warm, diffused beam and a restrained architectural horizon.
-  let lamp=radial(ctx,W*.50,H*.06,H*.82,[[0,'#fff2c7c9'],[.32,'#e5d0a12f'],[.75,'#c0a17100'],[1,'#c0a17100']]);rect(ctx,0,0,W,H,lamp);
-  ctx.save();ctx.globalAlpha=.44+.19*wide;ctx.beginPath();ctx.moveTo(W*.475,-8);ctx.lineTo(W*.525,-8);ctx.lineTo(W*.82,H*.84);ctx.lineTo(W*.18,H*.84);ctx.closePath();ctx.fillStyle=gradient(ctx,0,0,0,H*.84,[[0,'#fff1cc77'],[.55,'#e7d2a328'],[1,'#e7d2a300']]);ctx.fill();ctx.restore();
-  line(ctx,0,H*.70,W,H*.70,'#d9cdb519',1);
-  if(W>460){
-   let s=Math.min(W*.11,H*.21),y=H*.655,hh=H*.17;
-   for(let side of [-1,1]){let x=W*.5+side*W*.32;plinth2D(ctx,x,y,s,hh,.64*wide);ctx.save();ctx.globalAlpha=.64*wide;neutralVessel(ctx,x+s*.075,y-s*.07,s*.009,side<0?'vase':'bowl',true);ctx.restore()}
+  const {ctx,W,H,t,project,mesh,pitch,sc,vz,poly}=o,{n,p}=galleryShot(t),base=project([0,0,0]),r=Math.max(.88,mesh.radius*1.14),u=Math.min(W,H);
+  const wide=n===2?1:n===1?ease(p)*.78:n===3?.15:0,lightOn=.46+.54*reveal(t,0,.14),floorY=H*.655;
+  // Dark, quiet exhibition architecture. The focus is a warm pool rather than a hard-edged cone.
+  rect(ctx,0,0,W,H,gradient(ctx,0,0,W,H,[[0,'#242824'],[.53,'#494239'],[1,'#242722']]));
+  rect(ctx,0,floorY,W,H-floorY,gradient(ctx,0,floorY,0,H,[[0,'#464039'],[1,'#252722']]));
+  rect(ctx,0,0,W,H,radial(ctx,W*.5,H*.25,Math.max(W*.57,H*.77),[[0,'#e1caa239'],[.54,'#cbb18a10'],[1,'#b2936800']]));
+  if(wide>.02){
+   ctx.save();ctx.globalAlpha=.46*wide;
+   path(ctx,[[0,0],[W*.135,H*.10],[W*.135,floorY],[0,H*.88]],'#2a2a24','#b3a38d21',1);
+   path(ctx,[[W,0],[W*.865,H*.10],[W*.865,floorY],[W,H*.88]],'#292a25','#b3a38d21',1);
+   path(ctx,[[0,0],[W,H*0],[W*.865,H*.10],[W*.135,H*.10]],'#292822');
+   line(ctx,W*.14,H*.115,W*.86,H*.115,'#d7c4a23b',1);
+   for(let x of [.19,.34,.5,.66,.81]){rect(ctx,W*x-u*.012,H*.115-u*.008,u*.024,u*.026,'#262620');ellipse(ctx,W*x,H*.115+u*.018,u*.008,u*.004,'#d2b58a')}
+   for(let x of [.26,.74])line(ctx,W*x,H*.14,W*x,floorY,'#b5a88c15',1);
+   ctx.restore();
   }
-  shadow(ctx,base[0],H*.84,Math.min(W*.38,r*sc*1.8),H*.085,.48);
-  // A true projected rectangular pedestal underneath the craft mesh.
-  const top=-.025,bottom=-Math.min(.97,H*.26/sc),q=[[-r,top,-r],[r,top,-r],[r,top,r],[-r,top,r]],b=q.map(p=>[p[0],bottom,p[2]]);
+  // A softly feathered spotlight with low intensity fill spreading out onto the floor.
+  const gl=radial(ctx,W*.5,H*.04,H*.86,[[0,'#fff4d1a3'],[.24,'#efd9ac35'],[.62,'#d4b87b08'],[1,'#d4b87b00']]);
+  ctx.save();ctx.globalAlpha=lightOn;rect(ctx,0,0,W,H,gl);ctx.filter='blur('+Math.max(8,u*.023)+'px)';
+  for(let i=0;i<3;i++){let spread=(.18+i*.045)*W;
+   ctx.globalAlpha=.15*lightOn/(i+1);path(ctx,[[W*.49,-H*.05],[W*.51,-H*.05],[W*.5+spread,H*.86],[W*.5-spread,H*.86]],gradient(ctx,0,0,0,H*.86,[[0,'#fff0c3b0'],[.5,'#e8d0a452'],[1,'#e8d0a400']]))
+  }ctx.restore();
+  line(ctx,0,floorY,W,floorY,'#bdb19819',1);
+  ctx.save();ctx.translate(W*.5,H*.84);ctx.scale(W*.34,H*.10);let pool=radial(ctx,0,0,1,[[0,'#f0dcb449'],[.6,'#bba27a1a'],[1,'#cbb18a00']]);rect(ctx,-1,-1,2,2,pool);ctx.restore();
+  // Muted surrounding craft objects are set behind, never ranked or scored.
+  // On narrow screens we retain just the nearer pair so the hero remains legible.
+  if(wide>.015&&W>460){
+   const many=W/H>1.25&&W>820;
+   const positions=many?[-.365,-.225,.225,.365]:[-.31,.31];
+   positions.forEach((off,i)=>{
+    const far=Math.abs(off)>.31,x=W*.5+off*W,w=Math.min(W*(many?.103:.14),H*.20)*(far?.84:1);
+    const baseY=H*(far?.795:.84),plinthH=H*(far?.19:.22),top=baseY-plinthH,alpha=wide*(far?.67:.82);
+    ctx.save();ctx.globalAlpha=alpha;
+    let lit=radial(ctx,x,H*.42,H*.42,[[0,'#dfca9a16'],[1,'#dfca9a00']]);rect(ctx,x-W*.13,H*.13,W*.26,H*.62,lit);
+    ctx.restore();
+    plinth2D(ctx,x,top,w,plinthH,alpha);
+    ctx.save();ctx.globalAlpha=alpha;neutralVessel(ctx,x+w*.07,top-w*.08,w*.0085,(i%2===0?'vase':'bowl'),true);ctx.restore();
+   });
+  }
+  // The main plinth uses world-space faces and a consistent contact shadow.
+  const top=-.025,bottom=-Math.min(1.28,H*(n===0?.26:.31)/Math.max(1,sc));
+  const q=[[-r,top,-r],[r,top,-r],[r,top,r],[-r,top,r]],b=q.map(v=>[v[0],bottom,v[2]]);
+  const foot=project([0,bottom,0]);
+  shadow(ctx,foot[0]+sc*.17,foot[1]+sc*.10,Math.min(W*.44,r*sc*1.73),Math.min(H*.12,r*sc*.36),.58);
   const normals=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]],faces=[];
-  for(let i=0;i<4;i++){let j=(i+1)%4,n=normals[i];if(n[0]*vz[0]+n[2]*vz[2]>.001)faces.push([i,j,n[0]*.5+n[2]*.25])}
-  faces.forEach(([i,j,k])=>{let c=gradient(ctx,base[0]-r*sc,base[1],base[0]+r*sc,base[1]+H*.3,[[0,'#c8beaa'],[1,k>0?'#928778':'#a59a87']]);poly([q[i],q[j],b[j],b[i]],c,null)});
-  poly(q,gradient(ctx,base[0]-r*sc,base[1]-r*sc*.5,base[0]+r*sc,base[1]+r*sc*.5,[[0,'#f1e7d2'],[1,'#c8bca5']]),null);
-  shadow(ctx,base[0]+sc*.1,base[1]+1,mesh.radius*sc*1.13,mesh.radius*sc*Math.sin(pitch)*.62,.32);
-  texture(ctx,W,H,.19);
+  for(let i=0;i<4;i++){let j=(i+1)%4,nm=normals[i];if(nm[0]*vz[0]+nm[2]*vz[2]>.001)faces.push([i,j,nm[0]*.5+nm[2]*.25])}
+  faces.forEach(([i,j,k])=>{let a=project(q[i]),b0=project(b[j]);let c=gradient(ctx,a[0],a[1],b0[0],b0[1],[[0,k>0?'#c4b6a2':'#d1c2ac'],[.62,k>0?'#a69a87':'#baad99'],[1,k>0?'#867b6d':'#9a8c7b']]);poly([q[i],q[j],b[j],b[i]],c,null)});
+  poly(q,gradient(ctx,base[0]-r*sc,base[1]-r*sc*.5,base[0]+r*sc,base[1]+r*sc*.5,[[0,'#f4e7cd'],[.45,'#e1d5be'],[1,'#baad95']]),null);
+  shadow(ctx,base[0]+sc*.08,base[1]+1,mesh.radius*sc*1.16,Math.max(3,mesh.radius*sc*Math.sin(pitch)*.63),.40);
+  texture(ctx,W,H,.11);
  }
  function life(o){
   let {ctx,W,H,t,project,mesh,pitch,sc}=o,b=project([0,0,0]),s=Math.min(W,H),wide=reveal(t,.08,.29);
@@ -136,6 +181,13 @@ window.CraftMovieStage=(()=>{
   texture(ctx,W,H,.23);softEdges(ctx,W,H,.09);
  }
  function draw(o){let s=o.scene;if(s==='life')life(o);else if(s==='gift')gift(o);else gallery(o)}
- function finish(o){if(o.scene==='gallery')softEdges(o.ctx,o.W,o.H,.38)}
+ function finish(o){
+  if(o.scene!=='gallery')return;
+  softEdges(o.ctx,o.W,o.H,.38);
+  // A small fade at the shot changes, not a hard white flash.
+  const t=o.t,first=(1-ease(t/.055))*.64;
+  const cut=galleryCuts.slice(1,-1).reduce((a,c)=>Math.max(a,(1-ease(Math.abs(t-c)/.017))*.62),0);
+  const dark=Math.max(first,cut);if(dark>.002)rect(o.ctx,0,0,o.W,o.H,'rgba(23,25,22,'+dark+')')
+ }
  return {duration,camera,draw,finish,prepare};
 })();

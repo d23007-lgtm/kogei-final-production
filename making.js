@@ -94,7 +94,7 @@ function finish(){
    // Pause the initial stamp reveal until the brush has cleared the screen.
    result.classList.add('wait-for-brush');screen.classList.add('wait-for-brush');
   }else renderer.setCamera(galleryCamera);
-  render();canvas.focus({preventScroll:true});
+  render();screen.scrollTop=0;canvas.focus({preventScroll:true});screen.scrollTop=0;
  },{after:()=>{
   if(!done||screen.hidden)return;
   screen.classList.remove('wait-for-brush');result.classList.remove('wait-for-brush');
@@ -122,7 +122,7 @@ function startMovie(){
  const animated=canAnimate(),duration=animated?CraftMovieStage.duration:2200,start=performance.now();
  let last=-Infinity;
  renderer.setMovieFrame(spec.scene,animated?0:1);
- $('#movie-skip').focus({preventScroll:true});
+ screen.scrollTop=0;$('#movie-skip').focus({preventScroll:true});screen.scrollTop=0;
  function step(now){
   if(!movieActive||screen.hidden)return;
   const t=Math.min(1,(now-start)/duration);
@@ -137,12 +137,13 @@ function endMovie(){
  renderer.stopCamera();renderer.setDisplay('gallery');renderer.setCamera(galleryCamera);
  result.classList.remove('is-movie');delete result.dataset.movieScene;screen.classList.remove('movie-playing');
  $('#result-movie-caption').hidden=true;$('#movie-skip').hidden=true;$('#movie-progress').hidden=true;
- $('#result-movie').focus({preventScroll:true});
+ screen.scrollTop=0;$('#result-movie').focus({preventScroll:true});screen.scrollTop=0;
 }
 $('#ready-start').onclick=begin;$('#making-back').onclick=()=>window.CraftNavigation.go('ready');$('#making-prev').onclick=()=>{if(CraftMotion.busy)return;stage=Math.max(0,stage-1);render();CraftMotion.reveal(controls,true)};$('#making-next').onclick=()=>{if(CraftMotion.busy)return;if(rule.mode==='step'&&stage<stepKeys.length-1){stage++;render();CraftMotion.reveal(controls)}else finish()};$('#atelier-undo').onclick=()=>restore(-1);$('#atelier-redo').onclick=()=>restore(1);$('#making-extend').onclick=()=>{deadline=0;updateTime()};$('#zoom-in').onclick=()=>renderer.changeZoom(.10);$('#zoom-out').onclick=()=>renderer.changeZoom(-.10);$('#camera-reset').onclick=()=>renderer.reset();$('#atelier-reference').onclick=showHints;$('#step-reference').onclick=showHints;$('#hint-close').onclick=()=>$('#atelier-hints').close();$('#atelier-settings').onclick=()=>{$('#pref-current').textContent=`${rule.mode==='step'?'選んでつくる':'自由につくる'} ／ ${rule.minutes?rule.minutes+'分':'時間制限なし'}`;$('#atelier-motion').checked=CraftMotion.enabled;$('#atelier-sound').checked=sound;$('#atelier-preferences').showModal()};$('#atelier-motion').onchange=e=>{motion=e.target.checked;CraftMotion.setEnabled(motion)};$('#atelier-sound').onchange=e=>{sound=e.target.checked};$('#pref-close').onclick=()=>$('#atelier-preferences').close();$('#pref-back').onclick=()=>{$('#atelier-preferences').close();window.CraftNavigation.go('ready')};$('#result-resume').onclick=()=>CraftMotion.run(()=>{clearResult();done=false;renderer.setDisplay('work');if(workCamera)renderer.setCamera(workCamera);render();updateTime();if(deadline)ticker=setInterval(updateTime,250);$('#making-next').focus({preventScroll:true})},{back:true});
 $('#result-exit').onclick=()=>{if(CraftMotion.busy)return;clearResult();done=false;renderer.setDisplay('work');window.CraftNavigation.go('prompts')};
 $('#result-movie').onclick=startMovie;$('#movie-skip').onclick=endMovie;screen.addEventListener('keydown',e=>{if(e.key==='Escape'&&movieActive){e.preventDefault();endMovie()}});
 window.addEventListener('craft:view',e=>{clearInterval(ticker);if(e.detail==='making'&&api.active){render();updateTime();if(deadline&&!done)ticker=setInterval(updateTime,250);if(done){stopReveal();renderer.setDisplay('gallery');renderer.setCamera(galleryCamera)}}else clearResult()});
 })();
+
 
 
