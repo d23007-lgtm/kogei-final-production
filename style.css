@@ -120,3 +120,60 @@
 .atelier-result[data-movie-scene=gallery] #movie-progress{background:#ffffff3d;color:#f2dfba}
 .atelier-result.is-movie #movie-skip{border:1px solid #d9cdb9;border-radius:999px;min-height:42px;padding:8px 18px}
 .atelier-result[data-movie-scene=gallery] #movie-skip{background:#332f29b8;color:#fff8ed;border-color:#ffffff60}
+
+
+/* Ver.09 — translucent, readable controls integrated into the workroom.
+   Apply opacity to surfaces, never to the parent panel/text/icon or swatches. */
+#making-screen:not([data-done=true]){
+ --work-surface:rgba(255,253,248,.60);
+ --work-control:rgba(255,253,248,.38);
+ --work-edge:rgba(255,255,255,.62);
+ --work-shadow:0 2px 10px rgba(64,49,33,.065);
+ background:linear-gradient(155deg,#f3efe5,#ded5c6);
+}
+#making-screen:not([data-done=true]) :is(.atelier-panel,.atelier-tools,.atelier-footer,.camera-tools){
+ background:var(--work-surface);
+ box-shadow:inset 0 0 0 1px var(--work-edge),var(--work-shadow);
+}
+#making-screen:not([data-done=true]) :is(.atelier-top .atelier-icon,.atelier-time,.model-label){
+ background:rgba(255,253,248,.64);
+ box-shadow:inset 0 0 0 1px var(--work-edge),var(--work-shadow);
+ color:var(--ink);
+}
+#making-screen:not([data-done=true]) :is(.atelier-tools button,.atelier-choices button,.camera-tools button,.history-tools .atelier-icon,.atelier-footer .secondary-action){
+ background:var(--work-control);
+ box-shadow:inset 0 0 0 1px rgba(92,77,59,.12);
+ color:var(--ink);
+}
+#making-screen:not([data-done=true]) :is(.atelier-tools button,.atelier-choices button)[aria-pressed=true]{
+ background:rgba(57,53,47,.93);
+ color:var(--white);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+ border-color:transparent;
+}
+#making-screen:not([data-done=true]) .atelier-range input{
+ background:linear-gradient(to right,var(--ink) 0 var(--fill),rgba(131,119,103,.24) var(--fill) 100%);
+}
+#making-screen:not([data-done=true]) .atelier-range output{color:#534b41}
+#making-screen:not([data-done=true]) :is(.atelier-tools button,.atelier-choices button,.camera-tools button,.history-tools .atelier-icon,.atelier-footer .secondary-action,.atelier-top .atelier-icon):focus-visible{
+ outline:2px solid var(--ink);outline-offset:3px;
+}
+@media(hover:hover){
+ #making-screen:not([data-done=true]) :is(.atelier-tools button,.atelier-choices button,.camera-tools button,.history-tools .atelier-icon,.atelier-footer .secondary-action):not([aria-pressed=true]):not(:disabled):hover{
+  background:rgba(255,253,248,.78);
+ }
+}
+@supports((backdrop-filter:blur(3px)) or (-webkit-backdrop-filter:blur(3px))){
+ @media(min-width:761px){
+  #making-screen:not([data-done=true]) :is(.atelier-panel,.atelier-tools,.atelier-footer,.camera-tools){
+   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+ }
+}
+/* Mobile: let the room continue past the controls instead of abruptly stopping at
+   the model viewport. The renderer still frames the object using .atelier-view. */
+@media(max-width:760px){
+ #making-screen:not([data-done=true]) .atelier-space{
+  inset:-120px -10px -84px;height:auto;min-height:0;
+ }
+}
