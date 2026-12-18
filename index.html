@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f0e7"><title>こだわりのかたち｜工芸とものづくり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=ver11-fade550">
-<script src="gallery-software.js" defer></script><script src="gallery.js" defer></script><script src="app.js" defer></script><script src="motion.js?v=ver11-fade550" defer></script><script src="prompts.js?v=ver11-fade550" defer></script><script src="movie-stage.js?v=movie-a2" defer></script><script src="atelier.js?v=ver09-movie-a2" defer></script><script src="making.js?v=ver09-movie-a2" defer></script><script src="startup.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=ver11-fade550"><link rel="stylesheet" href="reflection.css?v=scene6-1">
+<script src="gallery-software.js" defer></script><script src="gallery.js" defer></script><script src="app.js" defer></script><script src="motion.js?v=ver11-fade550" defer></script><script src="prompts.js?v=scene6-1" defer></script><script src="movie-stage.js?v=movie-a2" defer></script><script src="atelier.js?v=scene6-1" defer></script><script src="making.js?v=scene6-1" defer></script><script src="reflection.js?v=scene6-1" defer></script><script src="startup.js" defer></script>
 </head>
 <body>
 <main class="home" id="home">
@@ -49,7 +49,42 @@
 <section id="making-controls" class="making-controls atelier-panel" aria-label="操作"></section>
 </div>
 <footer class="atelier-footer"><button id="step-reference" class="secondary-action" type="button">工芸の工夫</button><button class="secondary-action" id="making-prev" hidden>前へ</button><div id="making-progress" class="atelier-progress"></div><div class="history-tools"><button id="atelier-undo" class="atelier-icon" aria-label="操作を戻す"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6"/></svg></button><button id="atelier-redo" class="atelier-icon" aria-label="操作をやり直す"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6"/></svg></button></div><button class="organic make making-next" id="making-next" type="button"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">完成</span></button></footer>
-<div class="atelier-result" id="atelier-result" hidden><canvas id="celebration" aria-hidden="true"></canvas><div class="result-top" role="status" aria-live="polite"><img class="result-stamp" src="assets/scene5-stamp.webp" alt="できた！" width="480" height="480"></div><div id="result-movie-caption" class="result-movie-caption" hidden><p id="movie-heading"></p></div><div class="result-actions"><button id="result-resume" class="secondary-action">もう少しつくる</button><button id="result-movie" class="secondary-action movie-action" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>ムービーを見る</button><button id="result-exit" class="organic make"><span class="organic-body"></span><span class="organic-text">お題に戻る</span></button></div><progress id="movie-progress" max="100" value="0" aria-label="ムービーの進行" hidden></progress><button id="movie-skip" class="secondary-action" type="button" hidden>スキップ</button></div>
+<div class="atelier-result" id="atelier-result" hidden><canvas id="celebration" aria-hidden="true"></canvas><div class="result-top" role="status" aria-live="polite"><img class="result-stamp" src="assets/scene5-stamp.webp" alt="できた！" width="480" height="480"></div><div id="result-movie-caption" class="result-movie-caption" hidden><p id="movie-heading"></p></div><div class="result-actions"><button id="result-resume" class="secondary-action">もう少しつくる</button><button id="result-movie" class="secondary-action movie-action" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg>ムービーを見る</button><button id="result-exit" class="organic make"><span class="organic-body"></span><span class="organic-text">振り返る</span></button></div><progress id="movie-progress" max="100" value="0" aria-label="ムービーの進行" hidden></progress><button id="movie-skip" class="secondary-action" type="button" hidden>スキップ</button></div>
+</main>
+<main id="reflection-screen" class="reflection" hidden aria-labelledby="reflection-heading">
+ <div class="rf-inner">
+  <header class="rf-header">
+   <button id="rf-back" class="rf-back" type="button" aria-label="前の画面に戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>戻る</span></button>
+   <span class="rf-brand">こだわりのかたち <span>／ 振り返り</span></span>
+   <div class="rf-progress" id="rf-progress" aria-label="振り返りの進行"><i></i><i></i><i></i></div>
+  </header>
+  <div class="rf-heading"><h2 id="reflection-heading" tabindex="-1"></h2><p id="rf-subtitle"></p></div>
+  <section class="rf-phase" data-phase="0">
+   <div class="rf-timeline" id="rf-timeline" role="group" aria-label="制作でこだわったこと"></div>
+   <p class="rf-hint" id="rf-history-hint" aria-live="polite">複数選択できます</p>
+  </section>
+  <section class="rf-phase rf-spread" data-phase="1" hidden>
+   <div class="rf-object"><canvas id="rf-hero" tabindex="0" aria-label="完成作品。ドラッグまたは矢印キーで回転できます"></canvas><div class="rf-orbit"><button type="button" data-rf-orbit="-1" aria-label="左に回転">↶</button><span>作品を回して見てみよう</span><button type="button" data-rf-orbit="1" aria-label="右に回転">↷</button></div></div>
+   <div class="rf-paper rf-notebook"><h3>どんなところが気に入った？</h3><div id="rf-appeals" class="rf-appeals" role="group" aria-label="作品の魅力"></div><p id="rf-appeal-hint" class="rf-hint" aria-live="polite">複数選択できます</p></div>
+  </section>
+  <section class="rf-phase rf-spread" data-phase="2" hidden>
+   <div class="rf-object"><canvas id="rf-name-preview" aria-label="完成作品"></canvas></div>
+   <form id="rf-name-form" class="rf-paper rf-name-form">
+    <h3>作品のラベル</h3>
+    <label for="rf-title">作品名 <small>任意</small></label><input id="rf-title" maxlength="48" placeholder="作品の名前をつける" autocomplete="off">
+    <label for="rf-author">作者名 <small>任意</small></label><input id="rf-author" maxlength="32" placeholder="名前やニックネーム" autocomplete="off">
+    <div class="rf-note-summary"><span>こだわったところ</span><p id="rf-name-choices"></p><span>気に入ったところ</span><p id="rf-name-appeals"></p></div>
+   </form>
+  </section>
+  <section class="rf-phase" data-phase="3" hidden>
+   <article class="rf-paper rf-finished" id="rf-card">
+    <div class="rf-object"><canvas id="rf-final-preview" aria-label="完成作品"></canvas></div>
+    <div class="rf-card-label"><p class="rf-card-prompt" id="rf-card-prompt"></p><h3 id="rf-card-title"></h3><p id="rf-card-author"></p><dl><dt>こだわったところ</dt><dd id="rf-card-choices"></dd><dt>気に入ったところ</dt><dd id="rf-card-appeals"></dd></dl><img class="rf-stamp" src="assets/scene5-stamp.webp" alt="できた！"></div>
+   </article>
+   <p class="rf-hint" id="rf-save-status" role="status"></p>
+  </section>
+  <footer class="rf-footer"><button id="rf-secondary" type="button" class="rf-secondary" hidden>画像を保存する</button><button id="rf-next" class="organic make" type="button"><span class="organic-body" aria-hidden="true"></span><span class="organic-text">次へ</span></button></footer>
+ </div>
 </main>
 <div id="atelier-wipe" aria-hidden="true"><svg viewBox="0 0 1200 600" preserveAspectRatio="none"><path d="M100 -90 C45 -20 105 35 72 110 C25 205 100 250 64 345 C20 440 110 500 75 690 L1120 690 C1185 610 1100 545 1140 460 C1190 365 1110 305 1145 220 C1190 125 1100 60 1140 -90 Z"/></svg></div>
 <dialog id="atelier-hints" aria-labelledby="hint-heading"><div class="dialog-inner"><h2 id="hint-heading">工芸の工夫</h2><div id="hint-content"></div><p class="hint-note">操作を試すための仮の着眼点です。取材資料の掲載は今後行います。</p><button class="back" id="hint-close">制作に戻る</button></div></dialog>
@@ -59,5 +94,6 @@
 <dialog id="route-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><button id="close-dialog" class="close" aria-label="閉じる">×</button><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><p id="dialog-copy"></p><div id="dialog-content"></div><button class="back" id="back-home">タイトルに戻る</button></div></dialog>
 
 </body></html>
+
 
 
