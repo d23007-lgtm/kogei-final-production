@@ -183,3 +183,9 @@
 .atelier[data-done=true]{overflow:clip}
 .atelier[data-done=true] .atelier-body{overflow:clip}
 .atelier[data-done=true] .atelier-top,.atelier[data-done=true] .atelier-left,.atelier[data-done=true] .making-controls,.atelier[data-done=true] .atelier-footer,.atelier[data-done=true] .atelier-view{display:none!important}
+
+/* Ver.11: quiet paper fade for ordinary navigation. */
+#atelier-wipe.active[data-kind="fade"]{background:#f4f0e7;animation:craft-paper-fade 550ms ease-in-out both;}
+#atelier-wipe.active[data-kind="fade"] svg{display:none;animation:none;}
+@keyframes craft-paper-fade{0%,100%{opacity:0}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#atelier-wipe.active[data-kind="fade"]{animation:none;visibility:hidden;pointer-events:none}}
